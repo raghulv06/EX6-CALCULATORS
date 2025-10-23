@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experiment 6 - Interactive jQuery Calculators</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  body {
+    font-family: "Poppins", Arial, sans-serif;
+    background: linear-gradient(135deg, #74b9ff, #a29bfe);
+    margin: 0;
+    padding: 0;
+  }
+
+  h1 {
+    text-align: center;
+    color: white;
+    padding: 20px;
+    font-size: 28px;
+    letter-spacing: 1px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    margin-bottom: 30px;
+    transition: 0.3s;
+  }
+
+  .card:hover {
+    transform: scale(1.02);
+  }
+
+  h2 {
+    text-align: center;
+    color: #2d3436;
+    border-bottom: 2px solid #0984e3;
+    display: inline-block;
+    padding-bottom: 4px;
+  }
+
+  .row {
+    margin: 10px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  label {
+    width: 180px;
+    font-weight: 500;
+  }
+
+  input[type="number"], select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    width: 200px;
+    outline: none;
+    transition: 0.3s;
+  }
+
+  input:focus, select:focus {
+    border-color: #0984e3;
+    box-shadow: 0 0 5px #74b9ff;
+  }
+
+  button {
+    background: #0984e3;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    margin-right: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #74b9ff;
+  }
+
+  .results {
+    margin-top: 20px;
+    background: #f1f2f6;
+    border-radius: 10px;
+    padding: 15px;
+    display: none;
+  }
+
+  .res-item {
+    margin: 6px 0;
+    font-weight: 500;
+  }
+
+  .highlight {
+    color: #0984e3;
+  }
+
+  footer {
+    text-align: center;
+    color: white;
+    padding: 10px;
+    font-size: 14px;
+    background: rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 600px) {
+    label { width: 100%; margin-bottom: 5px; }
+    input, select { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<h1>💰 Experiment 6 - Interactive jQuery Calculators</h1>
+
+<div class="container">
+
+  <!-- ==================== Budget Calculator ==================== -->
+  <div class="card" id="budgetCard">
+    <h2>1️⃣ Budget Calculator</h2>
+
+    <div class="row"><label>Total Amount (₹):</label><input type="number" id="amount1" placeholder="Enter total amount"></div>
+    <div class="row"><label>Room Rent (%):</label><input type="number" id="rent" value="40"></div>
+    <div class="row"><label>Accessories (%):</label><input type="number" id="access" value="20"></div>
+    <div class="row"><label>Emergency (%):</label><input type="number" id="emergency" value="20"></div>
+    <div class="row"><label>Saving (%):</label><input type="number" id="saving" value="20"></div>
+
+    <div class="row">
+      <button id="evaluate">💡 Evaluate My Money</button>
+      <button id="clear1">🔄 Clear</button>
+    </div>
+
+    <div class="results" id="results1">
+      <div class="res-item" id="rentRes"></div>
+      <div class="res-item" id="accessRes"></div>
+      <div class="res-item" id="emergencyRes"></div>
+      <div class="res-item" id="savingRes"></div>
+    </div>
+  </div>
+
+  <!-- ==================== GST Calculator ==================== -->
+  <div class="card" id="gstCard">
+    <h2>3️⃣ GST Calculator</h2>
+
+    <div class="row"><label>Amount (₹):</label><input type="number" id="amount2" placeholder="Enter amount"></div>
+    <div class="row">
+      <label>Select GST %:</label>
+      <select id="gst">
+        <option value="">-- Select --</option>
+        <option value="0">0%</option>
+        <option value="5">5%</option>
+        <option value="12">12%</option>
+        <option value="18">18%</option>
+        <option value="28">28%</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <button id="calc">🧮 Calculate</button>
+      <button id="reset2">🔄 Reset</button>
+    </div>
+
+    <div class="results" id="resultBox">
+      <div class="res-item" id="actualLine"></div>
+      <div class="res-item" id="gstLine"></div>
+      <div class="res-item" id="totalLine"></div>
+    </div>
+  </div>
+</div>
+
+<footer>Developed by <strong>Raghul V (URK23CS1148)</strong> | Powered by jQuery ✨</footer>
+
+<!-- ==================== Script Section ==================== -->
+<script>
+$(document).ready(function(){
+
+  // --------- Budget Calculator ----------
+  $('#evaluate').click(function(){
+    let amount = parseFloat($('#amount1').val());
+    let rentPct = parseFloat($('#rent').val());
+    let accessPct = parseFloat($('#access').val());
+    let emergencyPct = parseFloat($('#emergency').val());
+    let savingPct = parseFloat($('#saving').val());
+    let totalPct = rentPct + accessPct + emergencyPct + savingPct;
+
+    if(isNaN(amount) || amount <= 0){
+      alert("⚠️ Please enter a valid amount.");
+      $('#results1').fadeOut();
+      return;
+    }
+    if(totalPct !== 100){
+      alert("⚠️ Percentages must sum to 100! Current: " + totalPct);
+      $('#results1').fadeOut();
+      return;
+    }
+
+    let rentShare = (amount * rentPct)/100;
+    let accessShare = (amount * accessPct)/100;
+    let emergencyShare = (amount * emergencyPct)/100;
+    let savingShare = (amount * savingPct)/100;
+
+    function isWhole(x){ return Math.abs(x - Math.round(x)) < 0.000001; }
+
+    if(!isWhole(rentShare)||!isWhole(accessShare)||!isWhole(emergencyShare)||!isWhole(savingShare)){
+      alert("💡 Amount not divisible by given percentages.");
+      $('#results1').fadeOut();
+      return;
+    }
+
+    $('#rentRes').html('🏠 Room Rent: <span class="highlight">₹ ' + Math.round(rentShare) + '</span>');
+    $('#accessRes').html('🛍️ Accessories: <span class="highlight">₹ ' + Math.round(accessShare) + '</span>');
+    $('#emergencyRes').html('🚨 Emergency: <span class="highlight">₹ ' + Math.round(emergencyShare) + '</span>');
+    $('#savingRes').html('💰 Saving: <span class="highlight">₹ ' + Math.round(savingShare) + '</span>');
+    $('#results1').hide().fadeIn(600);
+  });
+
+  $('#clear1').click(function(){
+    $('#amount1').val('');
+    $('#rent').val('40'); $('#access').val('20'); $('#emergency').val('20'); $('#saving').val('20');
+    $('#results1').fadeOut();
+  });
+
+  // --------- GST Calculator ----------
+  function computeGST(){
+    let amt = parseFloat($('#amount2').val());
+    let gstPct = parseFloat($('#gst').val());
+
+    if(isNaN(amt) || amt < 0){
+      alert("⚠️ Enter valid amount!");
+      $('#resultBox').fadeOut();
+      return;
+    }
+    if(isNaN(gstPct)){
+      alert("⚠️ Select a GST percentage!");
+      $('#resultBox').fadeOut();
+      return;
+    }
+
+    let gstAmount = (amt * gstPct)/100;
+    let total = amt + gstAmount;
+
+    $('#actualLine').html('🧾 Actual Amount: <span class="highlight">₹ ' + amt.toFixed(2) + '</span>');
+    $('#gstLine').html('💸 GST ('+gstPct+'%): <span class="highlight">₹ ' + gstAmount.toFixed(2) + '</span>');
+    $('#totalLine').html('💰 Total Amount: <span class="highlight">₹ ' + total.toFixed(2) + '</span>');
+    $('#resultBox').hide().fadeIn(600);
+  }
+
+  $('#calc').click(computeGST);
+  $('#amount2, #gst').on('keyup change', function(){
+    if($('#amount2').val() !== '' && $('#gst').val() !== '') computeGST();
+  });
+  $('#reset2').click(function(){
+    $('#amount2').val('');
+    $('#gst').val('');
+    $('#resultBox').fadeOut();
+  });
+
+});
+</script>
+</body>
+</html>
